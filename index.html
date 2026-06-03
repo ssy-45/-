@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>战马快销活动作战页</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <style>
+      :root {
+        --bg: #f6f2e9;
+        --ink: #161513;
+        --muted: #6c665c;
+        --red: #d51f28;
+        --red-deep: #8b111b;
+        --gold: #f2b632;
+        --lime: #b7d84f;
+        --teal: #008c8c;
+        --paper: #fffaf0;
+        --line: rgba(22, 21, 19, 0.12);
+        --shadow: 0 18px 45px rgba(36, 18, 12, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font-family:
+          Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Arial,
+          sans-serif;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        min-height: 68px;
+        padding: 14px clamp(18px, 4vw, 54px);
+        color: #fff;
+        background: rgba(22, 18, 16, 0.9);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(16px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 188px;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        color: #160d0a;
+        background: linear-gradient(135deg, var(--gold), #fff3a6);
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        border-radius: 8px;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      .brand-name {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      .brand-sub {
+        margin: 2px 0 0;
+        color: rgba(255, 255, 255, 0.68);
+        font-size: 12px;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .nav a {
+        color: rgba(255, 255, 255, 0.72);
+        text-decoration: none;
+        padding: 9px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: 0.2s ease;
+      }
+
+      .nav a:hover,
+      .nav a:focus-visible {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.1);
+        outline: none;
+      }
+
+      .hero {
+        position: relative;
+        isolation: isolate;
+        min-height: min(760px, calc(100vh - 22px));
+        display: grid;
+        align-items: end;
+        overflow: visible;
+        color: #fff;
+        background:
+          linear-gradient(90deg, rgba(20, 10, 8, 0.92) 0%, rgba(30, 14, 10, 0.74) 36%, rgba(20, 9, 8, 0.22) 72%),
+          url("assets/warhorse-campaign-hero.png") center right / cover no-repeat;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        z-index: -1;
+        height: 44%;
+        background: linear-gradient(180deg, rgba(246, 242, 233, 0), var(--bg));
+      }
+
+      .hero-content {
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 auto;
+        padding: clamp(74px, 10vw, 132px) 0 86px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 18px;
+        color: #ffeec0;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 36px;
+        height: 3px;
+        background: var(--gold);
+        border-radius: 999px;
+      }
+
+      .hero-title {
+        max-width: 760px;
+        margin: 0;
+        font-size: clamp(38px, 8vw, 86px);
+        line-height: 0.96;
+        letter-spacing: 0;
+        font-weight: 1000;
+      }
+
+      .hero-copy {
+        max-width: 650px;
+        margin: 24px 0 0;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: clamp(16px, 2vw, 20px);
+        line-height: 1.7;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 32px;
+      }
+
+      .primary-btn,
+      .ghost-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 20px;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        font-weight: 900;
+      }
+
+      .primary-btn {
+        color: #1b1209;
+        background: linear-gradient(135deg, #ffd86a, var(--gold));
+        box-shadow: 0 15px 28px rgba(242, 182, 50, 0.24);
+      }
+
+      .ghost-btn {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .hero-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(130px, 1fr));
+        gap: 1px;
+        width: min(1180px, calc(100% - 36px));
+        margin: 0 auto;
+        transform: translateY(50%);
+        background: rgba(255, 255, 255, 0.26);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .strip-item {
+        min-height: 112px;
+        padding: 20px;
+        color: #1d1511;
+        background: rgba(255, 250, 240, 0.96);
+      }
+
+      .strip-label {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .strip-value {
+        margin: 10px 0 0;
+        font-size: clamp(24px, 3vw, 34px);
+        font-weight: 1000;
+      }
+
+      .strip-trend {
+        margin: 8px 0 0;
+        color: var(--teal);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      main {
+        padding-top: 92px;
+      }
+
+      .section {
+        padding: 54px clamp(18px, 4vw, 54px);
+      }
+
+      .section.alt {
+        background: #fff7e7;
+      }
+
+      .section-inner {
+        width: min(1180px, 100%);
+        margin: 0 auto;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 22px;
+        margin-bottom: 24px;
+      }
+
+      .kicker {
+        margin: 0 0 8px;
+        color: var(--red);
+        font-size: 13px;
+        font-weight: 1000;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: clamp(24px, 3vw, 38px);
+        line-height: 1.16;
+        letter-spacing: 0;
+      }
+
+      .section-note {
+        max-width: 430px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .control-panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 22px;
+        padding: 16px;
+        background: #fffaf0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 10px 28px rgba(46, 31, 19, 0.08);
+      }
+
+      .segmented {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .segmented button {
+        min-height: 38px;
+        padding: 0 14px;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        font-weight: 800;
+      }
+
+      .segmented button.active {
+        color: #fff;
+        background: var(--red);
+        border-color: var(--red);
+      }
+
+      .select-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      select {
+        min-height: 38px;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 0 34px 0 12px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .grid.metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .grid.dashboard {
+        grid-template-columns: 1.45fr 0.9fr;
+        align-items: stretch;
+      }
+
+      .grid.store-grid {
+        grid-template-columns: 0.88fr 1.12fr;
+        align-items: stretch;
+      }
+
+      .grid.overview-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .overview-grid .chart-card:first-child {
+        grid-column: span 3;
+      }
+
+      .overview-grid .chart-card:nth-child(2) {
+        grid-column: span 1;
+      }
+
+      .grid.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .metric-card,
+      .chart-card,
+      .task-card,
+      .sku-card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(46, 31, 19, 0.08);
+      }
+
+      .metric-card {
+        min-height: 142px;
+        padding: 20px;
+      }
+
+      .metric-label {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .metric-value {
+        margin: 10px 0 0;
+        font-size: clamp(24px, 4vw, 40px);
+        line-height: 1;
+        font-weight: 1000;
+      }
+
+      .metric-desc {
+        margin: 12px 0 0;
+        color: var(--muted);
+        line-height: 1.5;
+        font-size: 13px;
+      }
+
+      .metric-card.hot {
+        color: #fff;
+        background: linear-gradient(135deg, var(--red), #f06b2d);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .metric-card.hot .metric-label,
+      .metric-card.hot .metric-desc {
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .chart-card {
+        min-height: 380px;
+        padding: 18px;
+      }
+
+      .chart-card.tall {
+        min-height: 480px;
+      }
+
+      .chart-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 8px;
+      }
+
+      .chart-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 1000;
+      }
+
+      .chart-caption {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .chart-badge {
+        white-space: nowrap;
+        color: #7c4800;
+        background: #ffe3a1;
+        border: 1px solid rgba(124, 72, 0, 0.12);
+        border-radius: 999px;
+        padding: 7px 10px;
+        font-size: 12px;
+        font-weight: 1000;
+      }
+
+      .chart {
+        width: 100%;
+        height: 310px;
+      }
+
+      .chart.tall-chart {
+        height: 410px;
+      }
+
+      .campaign-flow {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .task-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 220px;
+        padding: 22px;
+      }
+
+      .task-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 5px;
+        background: var(--accent);
+      }
+
+      .task-step {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        color: #fff;
+        background: var(--accent);
+        border-radius: 50%;
+        font-weight: 1000;
+      }
+
+      .task-card h3 {
+        margin: 18px 0 10px;
+        font-size: 19px;
+      }
+
+      .task-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .task-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-top: 22px;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .progress-line {
+        flex: 1;
+        height: 8px;
+        background: rgba(22, 21, 19, 0.08);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .progress-line span {
+        display: block;
+        height: 100%;
+        width: var(--value);
+        background: var(--accent);
+        border-radius: inherit;
+      }
+
+      .sku-wall {
+        display: grid;
+        grid-template-columns: 0.88fr 1.12fr;
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .product-visual {
+        position: relative;
+        min-height: 470px;
+        padding: 28px;
+        overflow: hidden;
+        color: #fff;
+        background:
+          linear-gradient(180deg, rgba(18, 12, 9, 0.15), rgba(18, 12, 9, 0.9)),
+          url("assets/warhorse-campaign-hero.png") center / cover no-repeat;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .product-visual h2 {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        bottom: 82px;
+        color: #fff;
+      }
+
+      .product-visual p {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        bottom: 28px;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.6;
+      }
+
+      .sku-list {
+        display: grid;
+        gap: 14px;
+      }
+
+      .sku-card {
+        display: grid;
+        grid-template-columns: 74px 1fr auto;
+        gap: 16px;
+        align-items: center;
+        min-height: 118px;
+        padding: 16px;
+      }
+
+      .can {
+        position: relative;
+        width: 50px;
+        height: 86px;
+        margin: 0 auto;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.42), transparent 26% 68%, rgba(0, 0, 0, 0.16)),
+          var(--can-color);
+        border-radius: 15px 15px 13px 13px;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 12px 22px rgba(22, 21, 19, 0.18);
+      }
+
+      .can::before,
+      .can::after {
+        content: "";
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        height: 7px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.52);
+      }
+
+      .can::before {
+        top: 5px;
+      }
+
+      .can::after {
+        bottom: 5px;
+        background: rgba(0, 0, 0, 0.14);
+      }
+
+      .sku-card h3 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .sku-card p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        line-height: 1.55;
+        font-size: 13px;
+      }
+
+      .sku-stat {
+        min-width: 86px;
+        text-align: right;
+      }
+
+      .sku-stat strong {
+        display: block;
+        font-size: 22px;
+      }
+
+      .sku-stat span {
+        color: var(--teal);
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .store-table {
+        width: 100%;
+        min-width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        overflow: hidden;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(46, 31, 19, 0.08);
+      }
+
+      .store-table col:nth-child(1) {
+        width: 38%;
+      }
+
+      .store-table col:nth-child(2) {
+        width: 20%;
+      }
+
+      .store-table col:nth-child(3) {
+        width: 22%;
+      }
+
+      .store-table col:nth-child(4) {
+        width: 20%;
+      }
+
+      .store-table th,
+      .store-table td {
+        padding: 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+
+      .store-table th:first-child,
+      .store-table td:first-child {
+        min-width: 142px;
+      }
+
+      .store-table th:nth-child(4),
+      .store-table td:nth-child(4) {
+        text-align: center;
+      }
+
+      .store-table th {
+        color: var(--muted);
+        background: #fff4d6;
+        font-size: 13px;
+      }
+
+      .store-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 26px;
+        padding: 0 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .tag.good {
+        color: #005e56;
+        background: rgba(0, 140, 140, 0.13);
+      }
+
+      .tag.warn {
+        color: #8a4c00;
+        background: rgba(242, 182, 50, 0.22);
+      }
+
+      .tag.risk {
+        color: #8b111b;
+        background: rgba(213, 31, 40, 0.12);
+      }
+
+      .footer {
+        padding: 30px clamp(18px, 4vw, 54px) 42px;
+        color: rgba(255, 255, 255, 0.66);
+        background: #17120f;
+      }
+
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        width: min(1180px, 100%);
+        margin: 0 auto;
+        font-size: 13px;
+      }
+
+      @media (max-width: 980px) {
+        .topbar {
+          position: static;
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .nav {
+          justify-content: flex-start;
+        }
+
+        .hero {
+          min-height: 760px;
+          background-position: 62% center;
+        }
+
+        .hero-strip,
+        .grid.metrics,
+        .grid.dashboard,
+        .grid.overview-grid,
+        .grid.three,
+        .campaign-flow,
+        .sku-wall {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .overview-grid .chart-card:first-child,
+        .overview-grid .chart-card:nth-child(2) {
+          grid-column: auto;
+        }
+
+        .control-panel,
+        .section-head {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .product-visual {
+          min-height: 360px;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .hero {
+          min-height: 840px;
+          align-items: start;
+          background-position: 68% center;
+        }
+
+        .hero-content {
+          padding-top: 54px;
+        }
+
+        .hero-strip,
+        .grid.metrics,
+        .grid.dashboard,
+        .grid.overview-grid,
+        .grid.three,
+        .campaign-flow,
+        .sku-wall {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-strip {
+          transform: translateY(24px);
+        }
+
+        main {
+          padding-top: 42px;
+        }
+
+        .chart-card,
+        .chart-card.tall {
+          min-height: 342px;
+        }
+
+        .chart,
+        .chart.tall-chart {
+          height: 275px;
+        }
+
+        .sku-card {
+          grid-template-columns: 62px 1fr;
+        }
+
+        .sku-stat {
+          grid-column: 1 / -1;
+          text-align: left;
+        }
+
+        .store-table {
+          display: block;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+
+        .footer-inner {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">战</div>
+          <div>
+            <p class="brand-name">战马快销活动</p>
+            <p class="brand-sub">夏季高能补给计划</p>
+          </div>
+        </div>
+        <nav class="nav" aria-label="页面导航">
+          <a href="#dashboard">数据作战</a>
+          <a href="#activation">活动打法</a>
+          <a href="#sku">爆品组合</a>
+          <a href="#stores">门店执行</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <div class="hero-content">
+          <p class="eyebrow">6月快销冲刺档 · 冰柜陈列 · 即饮转化</p>
+          <h1 class="hero-title">战马燃动补给站</h1>
+          <p class="hero-copy">
+            围绕便利店、商超、校园和加油站四大高频场景，打造“冰饮试饮 + 组合购 + 终端陈列”的快销活动闭环。
+          </p>
+          <div class="hero-actions">
+            <a class="primary-btn" href="#dashboard">查看实时战报</a>
+            <a class="ghost-btn" href="#activation">活动执行排期</a>
+          </div>
+        </div>
+        <div class="hero-strip" aria-label="活动核心指标">
+          <div class="strip-item" v-for="item in heroStats" :key="item.label">
+            <p class="strip-label">{{ item.label }}</p>
+            <p class="strip-value">{{ item.value }}</p>
+            <p class="strip-trend">{{ item.trend }}</p>
+          </div>
+        </div>
+      </section>
+
+      <main>
+        <section id="dashboard" class="section">
+          <div class="section-inner">
+            <div class="section-head">
+              <div>
+                <p class="kicker">DATA COMMAND</p>
+                <h2>区域活动驾驶舱</h2>
+              </div>
+              <p class="section-note">
+                数据模拟覆盖销售、陈列、动销和转化，适合活动汇报、招商页或区域运营看板二次改造。
+              </p>
+            </div>
+
+            <div class="control-panel">
+              <div class="segmented" role="tablist" aria-label="活动阶段">
+                <button
+                  v-for="stage in stages"
+                  :key="stage"
+                  :class="{ active: activeStage === stage }"
+                  type="button"
+                  @click="setStage(stage)"
+                >
+                  {{ stage }}
+                </button>
+              </div>
+              <label class="select-wrap">
+                区域
+                <select v-model="activeRegion" @change="refreshCharts">
+                  <option v-for="region in regions" :key="region" :value="region">
+                    {{ region }}
+                  </option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid metrics">
+              <article
+                v-for="metric in currentMetrics"
+                :key="metric.label"
+                class="metric-card"
+                :class="{ hot: metric.hot }"
+              >
+                <p class="metric-label">{{ metric.label }}</p>
+                <p class="metric-value">{{ metric.value }}</p>
+                <p class="metric-desc">{{ metric.desc }}</p>
+              </article>
+            </div>
+
+            <div class="grid dashboard overview-grid" style="margin-top: 18px">
+              <article class="chart-card tall">
+                <div class="chart-head">
+                  <div>
+                    <p class="chart-title">活动销售趋势</p>
+                    <p class="chart-caption">按周追踪动销金额、铺货门店和试饮转化。</p>
+                  </div>
+                  <span class="chart-badge">{{ activeRegion }}</span>
+                </div>
+                <div ref="trendChart" class="chart tall-chart" aria-label="活动销售趋势图"></div>
+              </article>
+
+              <article class="chart-card tall">
+                <div class="chart-head">
+                  <div>
+                    <p class="chart-title">目标完成率</p>
+                    <p class="chart-caption">动态展示当前区域活动进度。</p>
+                  </div>
+                  <span class="chart-badge">{{ activeStage }}</span>
+                </div>
+                <div ref="gaugeChart" class="chart tall-chart" aria-label="目标完成率仪表盘"></div>
+              </article>
+            </div>
+
+            <div class="grid three" style="margin-top: 18px">
+              <article class="chart-card">
+                <div class="chart-head">
+                  <div>
+                    <p class="chart-title">渠道销量贡献</p>
+                    <p class="chart-caption">便利店、商超、校园、加油站、餐饮夜场。</p>
+                  </div>
+                </div>
+                <div ref="channelChart" class="chart" aria-label="渠道销量柱状图"></div>
+              </article>
+
+              <article class="chart-card">
+                <div class="chart-head">
+                  <div>
+                    <p class="chart-title">触达转化漏斗</p>
+                    <p class="chart-caption">曝光、试饮、领券、购买、复购。</p>
+                  </div>
+                </div>
+                <div ref="funnelChart" class="chart" aria-label="触达转化漏斗图"></div>
+              </article>
+
+              <article class="chart-card">
+                <div class="chart-head">
+                  <div>
+                    <p class="chart-title">门店执行热度</p>
+                    <p class="chart-caption">按城市和执行动作评估终端质量。</p>
+                  </div>
+                </div>
+                <div ref="heatChart" class="chart" aria-label="门店执行热力图"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="activation" class="section alt">
+          <div class="section-inner">
+            <div class="section-head">
+              <div>
+                <p class="kicker">ACTIVATION FLOW</p>
+                <h2>四段式快销打法</h2>
+              </div>
+              <p class="section-note">
+                从终端铺货到高峰冲刺，围绕“看见、尝到、买走、再来”设计动作。
+              </p>
+            </div>
+
+            <div class="campaign-flow">
+              <article
+                v-for="(task, index) in tasks"
+                :key="task.title"
+                class="task-card"
+                :style="{ '--accent': task.color }"
+              >
+                <span class="task-step">{{ index + 1 }}</span>
+                <h3>{{ task.title }}</h3>
+                <p>{{ task.desc }}</p>
+                <div class="task-meta">
+                  <span>{{ task.owner }}</span>
+                  <span>{{ task.progress }}%</span>
+                </div>
+                <div class="progress-line" :style="{ '--value': task.progress + '%' }">
+                  <span></span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="sku" class="section">
+          <div class="section-inner">
+            <div class="sku-wall">
+              <div class="product-visual">
+                <h2>爆品组合拉动即时动销</h2>
+                <p>用单罐冰饮建立试饮心智，用双罐组合和箱购券承接高峰场景。</p>
+              </div>
+              <div>
+                <div class="section-head" style="margin-bottom: 16px">
+                  <div>
+                    <p class="kicker">SKU STRATEGY</p>
+                    <h2>主推 SKU</h2>
+                  </div>
+                </div>
+                <div class="sku-list">
+                  <article
+                    v-for="sku in skus"
+                    :key="sku.name"
+                    class="sku-card"
+                    :style="{ '--can-color': sku.color }"
+                  >
+                    <div class="can" aria-hidden="true"></div>
+                    <div>
+                      <h3>{{ sku.name }}</h3>
+                      <p>{{ sku.desc }}</p>
+                    </div>
+                    <div class="sku-stat">
+                      <strong>{{ sku.sales }}</strong>
+                      <span>{{ sku.growth }}</span>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="stores" class="section alt">
+          <div class="section-inner">
+            <div class="section-head">
+              <div>
+                <p class="kicker">STORE EXECUTION</p>
+                <h2>重点门店跟进</h2>
+              </div>
+              <p class="section-note">
+                统一追踪冰柜陈列、堆头资源、活动物料和补货节奏，降低活动断货风险。
+              </p>
+            </div>
+
+            <div class="grid dashboard store-grid">
+              <article class="chart-card">
+                <div class="chart-head">
+                  <div>
+                    <p class="chart-title">时段动销峰值</p>
+                    <p class="chart-caption">按购买时段拆分冰饮即时消费表现。</p>
+                  </div>
+                </div>
+                <div ref="hourChart" class="chart" aria-label="时段动销图"></div>
+              </article>
+
+              <table class="store-table">
+                <colgroup>
+                  <col />
+                  <col />
+                  <col />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>门店</th>
+                    <th>渠道</th>
+                    <th>今日销量</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="store in stores" :key="store.name">
+                    <td>{{ store.name }}</td>
+                    <td>{{ store.channel }}</td>
+                    <td>{{ store.sales }}</td>
+                    <td>
+                      <span class="tag" :class="store.level">{{ store.status }}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="footer-inner">
+          <span>战马快销活动作战页 · Vue + ECharts 单页示例</span>
+          <span>活动周期：2026.06.01 - 2026.06.30</span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const { createApp, nextTick } = Vue;
+
+      createApp({
+        data() {
+          return {
+            activeStage: "预热期",
+            activeRegion: "华东大区",
+            stages: ["预热期", "爆发期", "冲刺期"],
+            regions: ["华东大区", "华南大区", "华北大区", "西南大区"],
+            heroStats: [
+              { label: "活动目标 GMV", value: "980万", trend: "较上档 +28%" },
+              { label: "覆盖终端", value: "12,860", trend: "新增 2,140 家" },
+              { label: "试饮转化", value: "31.8%", trend: "提升 6.2pct" },
+              { label: "冰柜陈列达标", value: "86%", trend: "高势能门店优先" },
+            ],
+            tasks: [
+              {
+                title: "终端抢占",
+                desc: "围绕收银台、冰柜黄金层和门口堆头完成三点露出。",
+                owner: "渠道组",
+                progress: 92,
+                color: "#d51f28",
+              },
+              {
+                title: "冰饮试饮",
+                desc: "午后和夜间高峰设置试饮台，导购同步引导领券。",
+                owner: "推广组",
+                progress: 78,
+                color: "#008c8c",
+              },
+              {
+                title: "组合购承接",
+                desc: "单罐尝鲜、双罐分享、整箱囤货三档利益点联动。",
+                owner: "电商组",
+                progress: 71,
+                color: "#f2b632",
+              },
+              {
+                title: "复购唤醒",
+                desc: "按购买人群分层推送补货券，提升活动后半程留存。",
+                owner: "会员组",
+                progress: 64,
+                color: "#b7d84f",
+              },
+            ],
+            skus: [
+              {
+                name: "战马经典红罐 310ml",
+                desc: "核心单品，主打便利店冰柜即时饮用。",
+                sales: "42.6万",
+                growth: "周环比 +19%",
+                color: "#d51f28",
+              },
+              {
+                name: "战马无糖劲爽 310ml",
+                desc: "覆盖控糖和健身人群，适合校园、商圈场景。",
+                sales: "18.4万",
+                growth: "周环比 +34%",
+                color: "#111111",
+              },
+              {
+                name: "战马双罐分享装",
+                desc: "双罐立减组合，提高客单价和临场分享购买。",
+                sales: "9.7万",
+                growth: "转化 +11%",
+                color: "#f2b632",
+              },
+            ],
+            stores: [
+              { name: "罗森南京东路店", channel: "便利店", sales: "486 罐", status: "高效执行", level: "good" },
+              { name: "永辉绿洲中心店", channel: "商超", sales: "1,240 罐", status: "陈列充足", level: "good" },
+              { name: "高校生活广场店", channel: "校园", sales: "632 罐", status: "需补物料", level: "warn" },
+              { name: "中石化沪杭站", channel: "加油站", sales: "394 罐", status: "库存偏低", level: "risk" },
+              { name: "盒马城市奥莱店", channel: "新零售", sales: "928 罐", status: "高效执行", level: "good" },
+            ],
+            charts: {},
+          };
+        },
+        computed: {
+          currentMetrics() {
+            const seed = this.stageSeed + this.regionSeed;
+            return [
+              {
+                label: "累计销售额",
+                value: `${(528 + seed * 18).toLocaleString()}万`,
+                desc: "活动主推 SKU 在线上线下渠道同步增长。",
+                hot: true,
+              },
+              {
+                label: "售点动销率",
+                value: `${Math.min(96, 72 + seed)}%`,
+                desc: "完成首批铺货门店中已有动销记录的比例。",
+              },
+              {
+                label: "单店日均",
+                value: `${38 + seed}罐`,
+                desc: "重点门店日均出货量高于常规档期。",
+              },
+              {
+                label: "券核销率",
+                value: `${24 + seed * 1.2}%`,
+                desc: "试饮和组合购券带来的即时购买转化。",
+              },
+            ];
+          },
+          stageSeed() {
+            return { 预热期: 3, 爆发期: 8, 冲刺期: 12 }[this.activeStage];
+          },
+          regionSeed() {
+            return {
+              华东大区: 9,
+              华南大区: 7,
+              华北大区: 5,
+              西南大区: 4,
+            }[this.activeRegion];
+          },
+        },
+        mounted() {
+          this.initCharts();
+          window.addEventListener("resize", this.resizeCharts);
+        },
+        beforeUnmount() {
+          window.removeEventListener("resize", this.resizeCharts);
+          Object.values(this.charts).forEach((chart) => chart.dispose());
+        },
+        methods: {
+          setStage(stage) {
+            this.activeStage = stage;
+            this.refreshCharts();
+          },
+          initCharts() {
+            this.charts.trend = echarts.init(this.$refs.trendChart);
+            this.charts.gauge = echarts.init(this.$refs.gaugeChart);
+            this.charts.channel = echarts.init(this.$refs.channelChart);
+            this.charts.funnel = echarts.init(this.$refs.funnelChart);
+            this.charts.heat = echarts.init(this.$refs.heatChart);
+            this.charts.hour = echarts.init(this.$refs.hourChart);
+            this.refreshCharts();
+          },
+          refreshCharts() {
+            nextTick(() => {
+              this.renderTrend();
+              this.renderGauge();
+              this.renderChannel();
+              this.renderFunnel();
+              this.renderHeat();
+              this.renderHour();
+            });
+          },
+          resizeCharts() {
+            Object.values(this.charts).forEach((chart) => chart.resize());
+          },
+          chartText() {
+            return {
+              color: "#161513",
+              fontFamily: "Inter, Microsoft YaHei, sans-serif",
+            };
+          },
+          renderTrend() {
+            const base = this.stageSeed * 8 + this.regionSeed * 4;
+            const weeks = ["第1周", "第2周", "第3周", "第4周", "第5周"];
+            this.charts.trend.setOption({
+              animation: false,
+              color: ["#d51f28", "#008c8c", "#f2b632"],
+              tooltip: { trigger: "axis" },
+              legend: { top: 4, right: 10, textStyle: this.chartText() },
+              grid: { left: 48, right: 30, top: 56, bottom: 42 },
+              xAxis: {
+                type: "category",
+                data: weeks,
+                axisLine: { lineStyle: { color: "#d8cab4" } },
+                axisLabel: { color: "#6c665c" },
+              },
+              yAxis: [
+                {
+                  type: "value",
+                  name: "销售额/万",
+                  axisLabel: { color: "#6c665c" },
+                  splitLine: { lineStyle: { color: "rgba(22,21,19,0.08)" } },
+                },
+                {
+                  type: "value",
+                  name: "门店/百家",
+                  axisLabel: { color: "#6c665c" },
+                  splitLine: { show: false },
+                },
+              ],
+              series: [
+                {
+                  name: "销售额",
+                  type: "line",
+                  smooth: true,
+                  symbolSize: 8,
+                  lineStyle: { width: 4 },
+                  areaStyle: { opacity: 0.16 },
+                  data: [72 + base, 106 + base, 154 + base, 218 + base, 286 + base],
+                },
+                {
+                  name: "铺货门店",
+                  type: "bar",
+                  yAxisIndex: 1,
+                  barWidth: 18,
+                  data: [26 + base / 7, 42 + base / 7, 66 + base / 7, 91 + base / 7, 118 + base / 7],
+                },
+                {
+                  name: "试饮转化",
+                  type: "line",
+                  smooth: true,
+                  symbolSize: 7,
+                  lineStyle: { width: 3 },
+                  data: [18 + this.stageSeed, 22 + this.stageSeed, 26 + this.stageSeed, 30 + this.stageSeed, 34 + this.stageSeed],
+                },
+              ],
+            });
+          },
+          renderGauge() {
+            const progress = Math.min(98, 56 + this.stageSeed * 3 + this.regionSeed * 1.5);
+            this.charts.gauge.setOption({
+              animation: false,
+              series: [
+                {
+                  type: "gauge",
+                  min: 0,
+                  max: 100,
+                  radius: "96%",
+                  center: ["50%", "55%"],
+                  progress: {
+                    show: true,
+                    width: 18,
+                    itemStyle: { color: "#d51f28" },
+                  },
+                  axisLine: {
+                    lineStyle: {
+                      width: 18,
+                      color: [
+                        [0.35, "#f3d08a"],
+                        [0.7, "#f2b632"],
+                        [1, "#f08a3c"],
+                      ],
+                    },
+                  },
+                  axisTick: { show: false },
+                  splitLine: { length: 10, lineStyle: { color: "#8e7b64", width: 2 } },
+                  axisLabel: { color: "#6c665c", distance: 24 },
+                  pointer: { width: 7, itemStyle: { color: "#161513" } },
+                  anchor: { show: true, size: 12, itemStyle: { color: "#161513" } },
+                  title: {
+                    offsetCenter: [0, "68%"],
+                    color: "#6c665c",
+                    fontSize: 14,
+                  },
+                  detail: {
+                    valueAnimation: true,
+                    formatter: "{value}%",
+                    offsetCenter: [0, "38%"],
+                    color: "#161513",
+                    fontSize: 38,
+                    fontWeight: 900,
+                  },
+                  data: [{ value: Number(progress.toFixed(1)), name: "目标完成" }],
+                },
+              ],
+            });
+          },
+          renderChannel() {
+            const base = this.stageSeed + this.regionSeed;
+            this.charts.channel.setOption({
+              animation: false,
+              color: ["#d51f28"],
+              tooltip: { trigger: "axis" },
+              grid: { left: 36, right: 16, top: 22, bottom: 54 },
+              xAxis: {
+                type: "category",
+                data: ["便利店", "商超", "校园", "加油站", "夜场"],
+                axisLabel: { color: "#6c665c", interval: 0, rotate: 22 },
+                axisLine: { lineStyle: { color: "#d8cab4" } },
+              },
+              yAxis: {
+                type: "value",
+                axisLabel: { color: "#6c665c" },
+                splitLine: { lineStyle: { color: "rgba(22,21,19,0.08)" } },
+              },
+              series: [
+                {
+                  type: "bar",
+                  barWidth: 24,
+                  itemStyle: {
+                    borderRadius: [6, 6, 0, 0],
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                      { offset: 0, color: "#f06b2d" },
+                      { offset: 1, color: "#d51f28" },
+                    ]),
+                  },
+                  data: [86 + base, 74 + base, 55 + base, 42 + base, 31 + base],
+                },
+              ],
+            });
+          },
+          renderFunnel() {
+            const base = this.stageSeed * 80 + this.regionSeed * 45;
+            this.charts.funnel.setOption({
+              animation: false,
+              color: ["#d51f28", "#f06b2d", "#f2b632", "#008c8c", "#b7d84f"],
+              tooltip: { trigger: "item", formatter: "{b}: {c}" },
+              series: [
+                {
+                  type: "funnel",
+                  left: "8%",
+                  top: 12,
+                  bottom: 8,
+                  width: "84%",
+                  minSize: "34%",
+                  maxSize: "100%",
+                  sort: "descending",
+                  gap: 3,
+                  label: {
+                    color: "#161513",
+                    fontWeight: 800,
+                  },
+                  itemStyle: {
+                    borderColor: "#fffaf0",
+                    borderWidth: 2,
+                  },
+                  data: [
+                    { value: 8800 + base, name: "活动曝光" },
+                    { value: 5200 + base, name: "进店触达" },
+                    { value: 3100 + base, name: "完成试饮" },
+                    { value: 1780 + base, name: "领券购买" },
+                    { value: 860 + base, name: "二次复购" },
+                  ],
+                },
+              ],
+            });
+          },
+          renderHeat() {
+            const cities = ["上海", "杭州", "南京", "苏州", "宁波"];
+            const actions = ["冰柜", "堆头", "试饮", "物料", "补货"];
+            const base = this.stageSeed + this.regionSeed;
+            const data = [];
+            cities.forEach((city, x) => {
+              actions.forEach((action, y) => {
+                data.push([x, y, Math.min(100, 56 + base + x * 5 + y * 6)]);
+              });
+            });
+            this.charts.heat.setOption({
+              animation: false,
+              tooltip: {
+                position: "top",
+                formatter: (params) => `${cities[params.value[0]]} ${actions[params.value[1]]}: ${params.value[2]}分`,
+              },
+              grid: { left: 42, right: 16, top: 18, bottom: 32 },
+              xAxis: {
+                type: "category",
+                data: cities,
+                splitArea: { show: true },
+                axisLabel: { color: "#6c665c" },
+                axisLine: { show: false },
+              },
+              yAxis: {
+                type: "category",
+                data: actions,
+                splitArea: { show: true },
+                axisLabel: { color: "#6c665c" },
+                axisLine: { show: false },
+              },
+              visualMap: {
+                min: 50,
+                max: 100,
+                show: false,
+                inRange: { color: ["#fff4d6", "#f2b632", "#d51f28"] },
+              },
+              series: [
+                {
+                  type: "heatmap",
+                  data,
+                  label: { show: true, color: "#161513", fontWeight: 800 },
+                  emphasis: {
+                    itemStyle: {
+                      shadowBlur: 10,
+                      shadowColor: "rgba(0, 0, 0, 0.22)",
+                    },
+                  },
+                },
+              ],
+            });
+          },
+          renderHour() {
+            const base = this.stageSeed + this.regionSeed;
+            this.charts.hour.setOption({
+              animation: false,
+              color: ["#d51f28", "#008c8c"],
+              tooltip: { trigger: "axis" },
+              legend: { top: 0, right: 8, textStyle: this.chartText() },
+              grid: { left: 42, right: 18, top: 44, bottom: 42 },
+              xAxis: {
+                type: "category",
+                data: ["10点", "12点", "14点", "16点", "18点", "20点", "22点"],
+                axisLabel: { color: "#6c665c" },
+                axisLine: { lineStyle: { color: "#d8cab4" } },
+              },
+              yAxis: {
+                type: "value",
+                axisLabel: { color: "#6c665c" },
+                splitLine: { lineStyle: { color: "rgba(22,21,19,0.08)" } },
+              },
+              series: [
+                {
+                  name: "单罐",
+                  type: "bar",
+                  stack: "sales",
+                  barWidth: 20,
+                  itemStyle: { borderRadius: [0, 0, 4, 4] },
+                  data: [18 + base, 36 + base, 42 + base, 58 + base, 72 + base, 67 + base, 46 + base],
+                },
+                {
+                  name: "组合装",
+                  type: "bar",
+                  stack: "sales",
+                  itemStyle: { borderRadius: [4, 4, 0, 0] },
+                  data: [8 + base, 16 + base, 20 + base, 29 + base, 38 + base, 35 + base, 22 + base],
+                },
+              ],
+            });
+          },
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>
